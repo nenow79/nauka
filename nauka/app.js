@@ -150,6 +150,9 @@ function render() {
     main.querySelector('[role=status]').textContent = ok
       ? 'Brawo! +1 pkt'
       : 'Poprawnie: ' + solution
+    if (q.explanation) {
+      main.querySelector('[role=status]').append(document.createElement('br'), q.explanation)
+    }
     next.innerHTML =
       (index === questions.length - 1 ? 'Zobacz wynik' : 'Dalej') + ' ' + arrow
     next.onclick = () => {
