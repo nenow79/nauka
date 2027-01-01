@@ -83,13 +83,19 @@ function home() {
   )
   main
     .querySelectorAll('.card')
-    .forEach((b) => (b.onclick = () => start(Number(b.dataset.id))))
+    .forEach((b) => (b.onclick = () => openTopic(Number(b.dataset.id))))
 }
-function start(id) {
+function openTopic(id) {
+  const setup = grade.topics[id].setup
+  if (setup) setup(main, home, options => start(id, options))
+  else start(id)
+}
+function start(id, options) {
   topic = grade.topics[id]
   gradeBox.textContent = grade.title
   questions = topic.create({
     count: 10,
+    ...options,
     limit: topic.limits?.includes(limit) ? limit : topic.limits?.[0],
   })
   index = points = 0
@@ -103,7 +109,7 @@ function render() {
    q
      ? `<small>Zadanie ${index + 1} z ${questions.length}</small><h2>${q.prompt}</h2>
  ${q.display != null ? `<h1>${q.display}</h1>` : ''}
- <div class="choices ${q.multiple ? 'letters' : ''}">${q.choices.map((c) => `<button aria-pressed="false">${c}</button>`).join('')}</div>
+ <div class="choices ${q.multiple ? 'letters' : ''}">${q.mount ? "" : q.choices.map((c) => `<button aria-pressed="false">${c}</button>`).join('')}</div>
  <div role="status"></div><button class="start" id="next" disabled>Sprawdź</button>`
      : `${cup}<h1>${points === questions.length ? 'Brawo!' : 'Koniec rundy!'}</h1><p>Twój wynik to ${points} z ${questions.length} punktów.</p><button class="start" id="again">Jeszcze raz</button>`
  }
@@ -112,11 +118,12 @@ function render() {
   document.querySelector('#back').onclick = home
   if (!q) {
     document.querySelector('#again').onclick = () =>
-      start(grade.topics.indexOf(topic))
+      openTopic(grade.topics.indexOf(topic))
     return
   }
   const buttons = [...main.querySelectorAll('.choices button')]
   const next = document.querySelector('#next')
+  const check = q.mount?.(main.querySelector(".choices"), next)
   const selected = buttons.map(() => false)
   buttons.forEach(
     (b, i) =>
@@ -128,7 +135,7 @@ function render() {
       }),
   )
   next.onclick = () => {
-    const ok = selected.every((v, i) => v === q.correct[i])
+    const ok = check ? check() : selected.every((v, i) => v === q.correct[i])
     buttons.forEach((b, i) => {
       b.disabled = true
       b.className = q.correct[i] ? 'good' : selected[i] ? 'bad' : ''
