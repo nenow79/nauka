@@ -89,6 +89,13 @@ export default {
               if (!(i % 5)) {
                 const a = i * Math.PI / 30
                 ctx.fillText(i / 5 || 12, 110 * Math.sin(a), -110 * Math.cos(a))
+                if (cycle === 24) {
+                  ctx.save()
+                  ctx.font = 'bold 15px sans-serif'
+                  ctx.fillStyle = '#755087'
+                  ctx.fillText(i ? i / 5 + 12 : '00', 84 * Math.sin(a), -84 * Math.cos(a))
+                  ctx.restore()
+                }
               }
             }
             line(time / 12, 0, 68, 11, '#283455')
